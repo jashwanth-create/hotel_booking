@@ -1,6 +1,8 @@
 const $ = s => document.querySelector(s);
 const m = n => '$' + n.toLocaleString('en-US');
 const E = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const API = 'http://localhost:4000/api';
+const NEARBY_KM = 25;
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1571984405176-5958bd9ac31d?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D';
 
@@ -15,231 +17,190 @@ const S = [
   {
     n: 'Seaside Paradise Villa',
     l: 'Seminyak, Bali',
+    type: 'Villa',
     p: 145,
     r: 4.8,
-    x: 30,
-    y: 35,
+    lat: -8.6913,
+    lng: 115.1686,
     img: 'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
     gal: [
       'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
-      'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      HERO_IMG
+      'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Jungle Retreat Lodge',
     l: 'Ubud, Bali',
+    type: 'Lodge',
     p: 210,
     r: 4.9,
-    x: 55,
-    y: 20,
+    lat: -8.5069,
+    lng: 115.2625,
     img: 'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
     gal: [
       'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
-      HERO_IMG,
-      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill'
+      'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Oceanfront Villa Seminyak',
     l: 'Seminyak, Bali',
+    type: 'Villa',
     p: 420,
     r: 4.95,
-    x: 25,
-    y: 60,
-    img: 'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
+    lat: -8.6865,
+    lng: 115.1585,
+    img: 'https://media.vrbo.com/lodging/100000000/99630000/99621800/99621724/1128ddce.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
     gal: [
-      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      HERO_IMG,
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
-      'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill'
+      'https://media.vrbo.com/lodging/100000000/99630000/99621800/99621724/1128ddce.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
+      'https://samui-island-realty.com/wp-content/smush-webp/2026/10/Modern-Tropical-Villa-2-1170x689.jpeg.webp',
+      'https://images.trvl-media.com/lodging/34000000/33660000/33657300/33657267/a78ad121.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
+      'https://www.maisonvalentina.net/blog/wp-content/uploads/2017/08/naples-fl-bathroom-with-a-long-view-over-gulf-of-mexico-7.jpg',
+      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill'
     ]
   },
   {
     n: 'Royal Palm Resort',
     l: 'Nusa Dua, Bali',
+    type: 'Resort',
     p: 320,
     r: 4.7,
-    x: 62,
-    y: 72,
+    lat: -8.8005,
+    lng: 115.2333,
     img: 'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
     gal: [
       'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-      HERO_IMG,
-      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill'
+      'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Caldera Cliff Cave Suite',
     l: 'Oia, Santorini',
+    type: 'Suite',
     p: 290,
     r: 4.9,
-    x: 38,
-    y: 34,
+    lat: 36.4618,
+    lng: 25.3753,
     img: 'https://santorinidave.com/wp-content/uploads/2025/09/me-at-the-katikies-infinity-pool.jpeg',
     gal: [
       'https://santorinidave.com/wp-content/uploads/2025/09/me-at-the-katikies-infinity-pool.jpeg',
-      DEST_IMGS.Santorini,
-      HERO_IMG,
-      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o='
+      'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Aegean Sunset Horizon Villa',
     l: 'Fira, Santorini',
+    type: 'Villa',
     p: 360,
     r: 4.85,
-    x: 64,
-    y: 62,
-    img: DEST_IMGS.Santorini,
+    lat: 36.4166,
+    lng: 25.4324,
+    img: 'https://images.unsplash.com/photo-1785943013943-d05eb858c964?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
     gal: [
-      DEST_IMGS.Santorini,
-      'https://santorinidave.com/wp-content/uploads/2025/09/me-at-the-katikies-infinity-pool.jpeg',
-      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      HERO_IMG,
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg'
+      'https://images.unsplash.com/photo-1785943013943-d05eb858c964?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+      'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Shinjuku Sky Tower Hotel',
     l: 'Shinjuku, Tokyo',
+    type: 'Hotel',
     p: 240,
     r: 4.8,
-    x: 48,
-    y: 42,
+    lat: 35.6938,
+    lng: 139.7034,
     img: 'https://ak-d.tripcdn.com/images/1mi1p224x9ax5vn8bFAA2.jpg?proc=source/trip',
     gal: [
       'https://ak-d.tripcdn.com/images/1mi1p224x9ax5vn8bFAA2.jpg?proc=source/trip',
-      DEST_IMGS.Tokyo,
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-      'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      HERO_IMG
+      'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1590490360182-c33db5773342?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Ginza Neon Panorama Suite',
     l: 'Ginza, Tokyo',
+    type: 'Suite',
     p: 275,
     r: 4.75,
-    x: 68,
-    y: 66,
-    img: DEST_IMGS.Tokyo,
+    lat: 35.6717,
+    lng: 139.7649,
+    img: 'https://images.unsplash.com/photo-1782307873132-2c713c11c1a6?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
     gal: [
-      DEST_IMGS.Tokyo,
-      'https://ak-d.tripcdn.com/images/1mi1p224x9ax5vn8bFAA2.jpg?proc=source/trip',
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-      HERO_IMG,
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg'
+      'https://images.unsplash.com/photo-1782307873132-2c713c11c1a6?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+      'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Emerald Lagoon Water Villa',
     l: 'Baa Atoll, Maldives',
+    type: 'Resort',
     p: 480,
     r: 4.95,
-    x: 42,
-    y: 48,
+    lat: 5.1456,
+    lng: 73.0812,
     img: 'https://www.joali.com/media/bxxhqlqe/joali_sunsetluxuryvilla_18_2000.jpg?format=webp&v=1698418377',
     gal: [
       'https://www.joali.com/media/bxxhqlqe/joali_sunsetluxuryvilla_18_2000.jpg?format=webp&v=1698418377',
-      DEST_IMGS.Maldives,
-      HERO_IMG,
-      'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg'
+      'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1573843981894-066e7413cb96?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80'
     ]
   },
   {
     n: 'Coral Reef Overwater Bungalow',
     l: 'North Male, Maldives',
+    type: 'Resort',
     p: 390,
     r: 4.9,
-    x: 60,
-    y: 70,
-    img: DEST_IMGS.Maldives,
+    lat: 4.3519,
+    lng: 73.5093,
+    img: 'https://so-hotels.com/wp-content/uploads/sites/19/2024/03/so-maldives-water-villas-intro-650x800-1.jpg',
     gal: [
-      DEST_IMGS.Maldives,
-      'https://www.joali.com/media/bxxhqlqe/joali_sunsetluxuryvilla_18_2000.jpg?format=webp&v=1698418377',
-      HERO_IMG,
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o='
+      'https://so-hotels.com/wp-content/uploads/sites/19/2024/03/so-maldives-water-villas-intro-650x800-1.jpg',
+      'https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1505881502353-a1986add3762?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1200&q=80'
     ]
   }
 ];
 
-/* Experiences Data */
 const EXP = [
-  {
-    n: 'Mount Batur Sunrise Volcano Trek',
-    l: 'Kintamani, Bali',
-    cat: 'Adventure',
-    dur: '6 hours',
-    p: 55,
-    r: 4.9,
-    img: 'https://mytravelindonesia.com/Media/mytravel/images/Adventure-content-4.jpg'
-  },
-  {
-    n: 'Traditional Balinese Market & Cooking Class',
-    l: 'Ubud, Bali',
-    cat: 'Culinary',
-    dur: '4 hours',
-    p: 48,
-    r: 4.95,
-    img: 'https://balistarisland.com/wp-content/uploads/2026/10/bali-cooking-class-1.webp'
-  },
-  {
-    n: 'Nusa Penida Coral Reef Snorkeling Safari',
-    l: 'Nusa Penida, Bali',
-    cat: 'Water',
-    dur: '7 hours',
-    p: 75,
-    r: 4.85,
-    img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=80'
-  },
-  {
-    n: 'Jungle Flower Bath & Holistic Spa Ritual',
-    l: 'Ubud, Bali',
-    cat: 'Wellness',
-    dur: '2.5 hours',
-    p: 90,
-    r: 4.9,
-    img: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1000&q=80'
-  },
-  {
-    n: 'Uluwatu Sunset Cliff & Kecak Dance Tour',
-    l: 'Uluwatu, Bali',
-    cat: 'Adventure',
-    dur: '5 hours',
-    p: 42,
-    r: 4.75,
-    img: HERO_IMG
-  },
-  {
-    n: 'Private Seminyak Sunset Yacht Cruise',
-    l: 'Seminyak, Bali',
-    cat: 'Water',
-    dur: '3 hours',
-    p: 130,
-    r: 4.88,
-    img: 'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg'
-  }
+  { n: 'Mount Batur Sunrise Volcano Trek', l: 'Kintamani, Bali', cat: 'Adventure', dur: '6 hours', p: 55, r: 4.9, img: 'https://mytravelindonesia.com/Media/mytravel/images/Adventure-content-4.jpg' },
+  { n: 'Traditional Balinese Market & Cooking Class', l: 'Ubud, Bali', cat: 'Culinary', dur: '4 hours', p: 48, r: 4.95, img: 'https://balistarisland.com/wp-content/uploads/2026/10/bali-cooking-class-1.webp' },
+  { n: 'Nusa Penida Coral Reef Snorkeling Safari', l: 'Nusa Penida, Bali', cat: 'Water', dur: '7 hours', p: 75, r: 4.85, img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=80' },
+  { n: 'Jungle Flower Bath & Holistic Spa Ritual', l: 'Ubud, Bali', cat: 'Wellness', dur: '2.5 hours', p: 90, r: 4.9, img: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1000&q=80' },
+  { n: 'Uluwatu Sunset Cliff & Kecak Dance Tour', l: 'Uluwatu, Bali', cat: 'Adventure', dur: '5 hours', p: 42, r: 4.75, img: HERO_IMG },
+  { n: 'Private Seminyak Sunset Yacht Cruise', l: 'Seminyak, Bali', cat: 'Water', dur: '3 hours', p: 130, r: 4.88, img: DEST_IMGS.Bali }
 ];
 
-/* Deals Data */
 const DEALS = [
   { s: 2, tag: '25% OFF', code: 'OCEAN25', oldP: 420, newP: 315, desc: 'Complimentary airport pickup & daily floating breakfast included.' },
   { s: 4, tag: '20% OFF', code: 'SANTORINI20', oldP: 290, newP: 232, desc: 'Caldera infinity pool access and private sunset terrace in Oia.' },
   { s: 8, tag: 'SAVE $50', code: 'STAY50', oldP: 480, newP: 430, desc: 'Overwater villa escape with coral reef snorkel gear included.' }
 ];
 
-/* Promo Code Rules */
 const PROMOS = {
   OCEAN25: { type: 'pct', val: 0.25, label: '25% off stay' },
   SANTORINI20: { type: 'pct', val: 0.20, label: '20% off stay' },
@@ -248,7 +209,6 @@ const PROMOS = {
   STAY50: { type: 'flat', val: 50, label: '$50 off' }
 };
 
-/* Help Center FAQs */
 const FAQS = [
   { cat: 'Bookings', q: 'How do I modify or cancel my reservation?', a: 'Go to your Profile page under Bookings. Most stays offer free cancellation up to 5 days before check-in with an instant refund to your original payment method.' },
   { cat: 'Payments', q: 'When will my card be charged?', a: 'Your card is authorized and charged once you click "Pay and confirm" at checkout. You will immediately receive a booking reference code.' },
@@ -263,6 +223,7 @@ const saved = (() => {
 })();
 
 let u = saved.u || 0,
+    token = saved.token || '',
     nm = saved.nm || 'Alex Johnson',
     em = saved.em || 'alex.johnson@example.com',
     id = saved.id ?? 2,
@@ -276,17 +237,150 @@ let u = saved.u || 0,
     co = saved.co || '2026-12-21',
     g = saved.g || 2,
     ref = saved.ref || '',
-    returnTo = saved.returnTo || '';
+    returnTo = saved.returnTo || '',
+    userLoc = saved.userLoc || null,
+    nearMeOnly = Boolean(saved.nearMeOnly);
 
 let expCat = 'All', expBooked = null, helpQ = '', helpSent = false, copiedCode = '';
 let promoCode = saved.promoCode || '', promoMsg = '', promoErr = '';
+let profSaved = false, profErr = '';
+let cancelMsg = '', cancelErr = '', cancellingRef = '', expandedRef = '';
+let placeOrigin = null, locStatus = '';
+let searchMap = null, detailMap = null, searchMarkersLayer = null;
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const saveState = () => {
   try {
     sessionStorage.setItem('sv_state', JSON.stringify({
-      u, nm, em, id, sv: [...sv], bk, q, mx, rt, so, ci, co, g, ref, returnTo, promoCode
+      u, token, nm, em, id, sv: [...sv], bk, q, mx, rt, so, ci, co, g, ref, returnTo, promoCode, userLoc, nearMeOnly
     }));
   } catch {}
+};
+
+const api = async (path, opts = {}) => {
+  const res = await fetch(`${API}${path}`, {
+    ...opts,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { 'x-auth-token': token } : {}),
+      ...(opts.headers || {})
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+};
+
+/* Sync current user's bookings & saved stays from SQLite on page load */
+(async () => {
+  if (!token) {
+    bk = [];
+    sv = new Set();
+    saveState();
+    return;
+  }
+  try {
+    const [bData, sData] = await Promise.all([api('/bookings'), api('/saved-stays')]);
+    bk = Array.isArray(bData.bookings) ? bData.bookings : [];
+    if (Array.isArray(sData.savedStays)) sv = new Set(sData.savedStays);
+    saveState();
+    render(1);
+  } catch {}
+})();
+
+const distanceKm = (lat1, lng1, lat2, lng2) => {
+  const toRad = d => (d * Math.PI) / 180;
+  const earthR = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return earthR * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+const stayDistanceKm = stayObj => {
+  if (nearMeOnly && userLoc && Number.isFinite(stayObj.lat) && Number.isFinite(stayObj.lng)) {
+    return distanceKm(userLoc.lat, userLoc.lng, stayObj.lat, stayObj.lng);
+  }
+  if (placeOrigin && Number.isFinite(stayObj.lat) && Number.isFinite(stayObj.lng)) {
+    return distanceKm(placeOrigin.lat, placeOrigin.lng, stayObj.lat, stayObj.lng);
+  }
+  return null;
+};
+
+const geocodePlace = async queryText => {
+  const clean = queryText.trim().toLowerCase();
+  if (!clean) {
+    placeOrigin = null;
+    return;
+  }
+
+  const localMatch = S.find(
+    s => s.l.toLowerCase().includes(clean) || s.n.toLowerCase().includes(clean)
+  );
+  if (localMatch && Number.isFinite(localMatch.lat) && Number.isFinite(localMatch.lng)) {
+    placeOrigin = { lat: localMatch.lat, lng: localMatch.lng, label: localMatch.l };
+    return;
+  }
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(queryText.trim())}`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length) {
+      placeOrigin = {
+        lat: parseFloat(rows[0].lat),
+        lng: parseFloat(rows[0].lon),
+        label: rows[0].display_name.split(',')[0] || queryText.trim()
+      };
+    } else {
+      placeOrigin = null;
+    }
+  } catch {
+    placeOrigin = null;
+  }
+};
+
+const requestNearMe = () => {
+  if (nearMeOnly) {
+    nearMeOnly = false;
+    locStatus = '';
+    saveState();
+    render(1);
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    locStatus = 'Geolocation is not supported in this browser.';
+    render(1);
+    return;
+  }
+
+  locStatus = 'Detecting your location…';
+  render(1);
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLoc = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        label: 'Your current location'
+      };
+      nearMeOnly = true;
+      locStatus = `Showing stays & resorts within ${NEARBY_KM} km of you.`;
+      saveState();
+      render(1);
+    },
+    () => {
+      locStatus = 'Location access denied or unavailable. Type any place in search to find stays within 25 km.';
+      nearMeOnly = false;
+      saveState();
+      render(1);
+    },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
 };
 
 const im = s => `background-image:url('${E(s.img)}')`;
@@ -317,18 +411,39 @@ const cost = s => {
 
 const ini = () => nm.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 const go = i => { id = i; saveState(); location.hash = 'stay'; };
-const hrt = (i, b) => { event.stopPropagation(); sv.has(i) ? sv.delete(i) : sv.add(i); b.classList.toggle('on'); saveState(); };
+
+const hrt = async (i, b, ev) => {
+  const e = ev || window.event;
+  if (e) e.stopPropagation();
+  if (sv.has(i)) {
+    sv.delete(i);
+    b.classList.remove('on');
+  } else {
+    sv.add(i);
+    b.classList.add('on');
+  }
+  saveState();
+  if (token) {
+    try {
+      const data = await api('/saved-stays/toggle', {
+        method: 'POST',
+        body: JSON.stringify({ stayId: i })
+      });
+      if (Array.isArray(data.savedStays)) {
+        sv = new Set(data.savedStays);
+        saveState();
+      }
+    } catch {}
+  }
+};
 
 const startAuth = mode => {
   const cur = location.hash.slice(1) || 'home';
-  if (cur !== 'login' && cur !== 'signup') {
-    returnTo = cur;
-  }
+  if (cur !== 'login' && cur !== 'signup') returnTo = cur;
   saveState();
   location.hash = mode;
 };
 
-/* Commit Home search form cleanly and navigate to #search */
 const submitHomeSearch = form => {
   q = form.q.value.trim();
   ci = form.a.value || ci;
@@ -336,11 +451,8 @@ const submitHomeSearch = form => {
   g = +form.g.value || 2;
   fix();
   saveState();
-  if (location.hash === '#search') {
-    render();
-  } else {
-    location.hash = 'search';
-  }
+  if (location.hash === '#search') render();
+  else location.hash = 'search';
 };
 
 const nav = a => `<header class="hd"><div class="w"><a class="lg" href="#home">◆ StayVista</a><nav>${[
@@ -358,55 +470,192 @@ const foot = `<footer class="ft"><div class="w fg"><div><b>◆ StayVista</b><sma
 
 const card = i => {
   const s = S[i];
-  return `<article class="card" onclick="go(${i})"><div class="im" style="${im(s)}"></div><button class="hr${sv.has(i) ? ' on' : ''}" aria-label="Save ${s.n}" onclick="hrt(${i},this)">♥</button><div class="cb"><small>${s.l}</small><h3><a href="#stay" onclick="id=${i};saveState()">${s.n}</a></h3><div class="row"><span>★ ${s.r}</span><span><b>${m(s.p)}</b> / night</span></div></div></article>`;
+  const dist = stayDistanceKm(s);
+  const distLabel = dist !== null ? ` · ${dist.toFixed(1)} km away` : '';
+  return `<article class="card" onclick="go(${i})"><div class="im" style="${im(s)}"></div><button class="hr${sv.has(i) ? ' on' : ''}" aria-label="Save ${s.n}" onclick="hrt(${i},this,event)">♥</button><div class="cb"><small>${E(s.l)}${E(distLabel)}</small><h3><a href="#stay" onclick="id=${i};saveState()">${E(s.n)}</a></h3><div class="row"><span>★ ${s.r}</span><span><b>${m(s.p)}</b> / night</span></div></div></article>`;
 };
 
 const fld = (n, l, t, v, ac, ph) => `<label class="fd">${l}<input name="${n}" type="${t}" value="${E(v)}" autocomplete="${ac}" placeholder="${ph || ''}" aria-describedby="er-${n}"><span class="er" id="er-${n}"></span></label>`;
 
 const sbar = () => `<form class="sb" onsubmit="event.preventDefault();submitHomeSearch(this)">
   <label>Where<input name="q" placeholder="Bali, Santorini, Tokyo, Maldives" value="${E(q)}"></label>
-  <label>Check-in<input type="date" name="a" min="2026-12-08" value="${ci}"></label>
+  <label>Check-in<input type="date" name="a" min="2026-12-14" value="${ci}"></label>
   <label>Check-out<input type="date" name="b" value="${co}"></label>
   <label>Guests<select name="g">${[1, 2, 3, 4, 5, 6].map(n => `<option${n == g ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
   <button class="btn">Search stays</button>
 </form>`;
 
-const home = () => nav('home') + `<section class="hero"><div class="w"><h1>Find your perfect vacation stay</h1><p>Discover handpicked hotels, villas and unique stays at the best prices.</p>${sbar()}</div></section><main class="w"><h2>Popular destinations</h2><div class="g4">${['Bali', 'Santorini', 'Tokyo', 'Maldives'].map(d => `<a class="dest" href="#search" onclick="q='${d}';saveState()" style="background-image:url('${DEST_IMGS[d]}')"><b>${d}</b></a>`).join('')}</div><h2>Trending stays</h2><div class="g3">${[2, 4, 8].map(card).join('')}</div></main>` + foot;
+const home = () => nav('home') + `<section class="hero"><div class="w"><h1>Find your perfect vacation stay</h1><p>Discover handpicked hotels, villas and unique stays at the best prices.</p>${sbar()}</div></section><main class="w"><h2>Popular destinations</h2><div class="g4">${['Bali', 'Santorini', 'Tokyo', 'Maldives'].map(d => `<a class="dest" href="#search" onclick="q='${d}';nearMeOnly=false;saveState()" style="background-image:url('${DEST_IMGS[d]}')"><b>${d}</b></a>`).join('')}</div><h2>Trending stays</h2><div class="g3">${[2, 4, 8].map(card).join('')}</div></main>` + foot;
 
-/* Filter stays strictly by the entered location query q, max price mx, and minimum rating rt */
 const flt = () => {
   const term = q.trim().toLowerCase();
-  return S.map((s, i) => i).filter(i => {
-    const s = S[i];
-    const matchesPlace = !term || s.l.toLowerCase().includes(term) || s.n.toLowerCase().includes(term);
-    return matchesPlace && s.p <= mx && s.r >= rt;
-  }).sort((a, b) => so == 'p' ? S[a].p - S[b].p : so == 'r' ? S[b].r - S[a].r : a - b);
+  return S.map((s, i) => i)
+    .filter(i => {
+      const st = S[i];
+      if (nearMeOnly && userLoc) {
+        const d = distanceKm(userLoc.lat, userLoc.lng, st.lat, st.lng);
+        if (d > NEARBY_KM) return false;
+      } else if (term) {
+        const textMatch = st.l.toLowerCase().includes(term) || st.n.toLowerCase().includes(term);
+        const geoMatch =
+          placeOrigin && Number.isFinite(st.lat) && Number.isFinite(st.lng)
+            ? distanceKm(placeOrigin.lat, placeOrigin.lng, st.lat, st.lng) <= NEARBY_KM
+            : false;
+        if (!textMatch && !geoMatch) return false;
+      }
+      return st.p <= mx && st.r >= rt;
+    })
+    .sort((a, b) => {
+      if (nearMeOnly && userLoc) {
+        return distanceKm(userLoc.lat, userLoc.lng, S[a].lat, S[a].lng) -
+               distanceKm(userLoc.lat, userLoc.lng, S[b].lat, S[b].lng);
+      }
+      if (placeOrigin) {
+        return distanceKm(placeOrigin.lat, placeOrigin.lng, S[a].lat, S[a].lng) -
+               distanceKm(placeOrigin.lat, placeOrigin.lng, S[b].lat, S[b].lng);
+      }
+      return so == 'p' ? S[a].p - S[b].p : so == 'r' ? S[b].r - S[a].r : a - b;
+    });
 };
 
 const res = () => {
   const f = flt();
-  const placeLabel = q.trim() ? ` in <b>${E(q.trim())}</b>` : '';
-  return `<div class="row" style="margin-bottom:4px"><p aria-live="polite" style="margin:0"><b>${f.length}</b> stays${placeLabel} · ${ci} to ${co} (${nt()} nights) · ${g} guests</p>${q.trim() ? `<button type="button" class="btn o sm" onclick="q='';saveState();render(1)">Show all places</button>` : ''}</div>` +
+  const scope = nearMeOnly && userLoc
+    ? ` within <b>${NEARBY_KM} km</b> of your location`
+    : q.trim()
+      ? ` matching or within <b>${NEARBY_KM} km</b> of <b>${E(q.trim())}</b>`
+      : '';
+
+  return (
+    (locStatus ? `<div class="ban" style="margin-bottom:10px">${E(locStatus)}</div>` : '') +
+    `<div class="row" style="margin-bottom:4px;gap:8px;flex-wrap:wrap"><p aria-live="polite" style="margin:0"><b>${f.length}</b> stays${scope} · ${ci} to ${co} (${nt()} nights) · ${g} guests</p>${(q.trim() || nearMeOnly) ? `<button type="button" class="btn o sm" onclick="q='';nearMeOnly=false;placeOrigin=null;locStatus='';saveState();render(1)">Reset area</button>` : ''}</div>` +
     (f.length
       ? `<div class="g2">${f.map(card).join('')}</div>`
-      : `<div class="empty"><h3>No stays found for “${E(q.trim())}”</h3><p class="mu">Try searching Bali, Santorini, Tokyo, or Maldives, or adjust your price/rating filters.</p><button class="btn" onclick="q='';mx=500;rt=0;saveState();render(1)">Show all stays</button></div>`);
+      : `<div class="empty"><h3>No stays found nearby</h3><p class="mu">Try another place name, toggle off the 25 km filter, or adjust price/rating filters.</p><button class="btn" onclick="q='';nearMeOnly=false;placeOrigin=null;mx=500;rt=0;saveState();render(1)">Show all stays</button></div>`)
+  );
 };
 
-const pins = () => flt().map(i => `<button class="pin" style="left:${S[i].x}%;top:${S[i].y}%" onclick="go(${i})" aria-label="${S[i].n}, ${m(S[i].p)} per night">${m(S[i].p)}</button>`).join('');
+const initSearchMap = () => {
+  const el = $('#map');
+  if (!el || typeof L === 'undefined') return;
+  if (searchMap) {
+    searchMap.remove();
+    searchMap = null;
+  }
+  searchMap = L.map(el, { scrollWheelZoom: true }).setView([-8.65, 115.2], 10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(searchMap);
+  searchMarkersLayer = L.layerGroup().addTo(searchMap);
+  syncSearchMapMarkers();
+};
 
-const upd = () => { saveState(); $('#res').innerHTML = res(); $('#map').innerHTML = pins(); };
+const syncSearchMapMarkers = () => {
+  if (!searchMap || !searchMarkersLayer || typeof L === 'undefined') return;
+  searchMarkersLayer.clearLayers();
+
+  const list = flt();
+  const bounds = [];
+
+  const focusCenter = nearMeOnly && userLoc ? userLoc : placeOrigin;
+  if (focusCenter && Number.isFinite(focusCenter.lat) && Number.isFinite(focusCenter.lng)) {
+    L.circle([focusCenter.lat, focusCenter.lng], {
+      radius: NEARBY_KM * 1000,
+      color: '#2563eb',
+      fillColor: '#3b82f6',
+      fillOpacity: 0.1
+    }).addTo(searchMarkersLayer);
+    L.circleMarker([focusCenter.lat, focusCenter.lng], {
+      radius: 6,
+      color: '#1d4ed8',
+      fillColor: '#2563eb',
+      fillOpacity: 1
+    }).bindPopup(E(focusCenter.label || 'Search center')).addTo(searchMarkersLayer);
+    bounds.push([focusCenter.lat, focusCenter.lng]);
+  }
+
+  list.forEach(i => {
+    const s = S[i];
+    if (!Number.isFinite(s.lat) || !Number.isFinite(s.lng)) return;
+    const dist = stayDistanceKm(s);
+    const icon = L.divIcon({
+      className: 'sv-leaflet-pin-wrap',
+      html: `<span class="sv-leaflet-pin">${m(s.p)}</span>`,
+      iconSize: null
+    });
+    const marker = L.marker([s.lat, s.lng], { icon }).addTo(searchMarkersLayer);
+    marker.bindPopup(`
+      <div style="min-width:175px;font-family:inherit">
+        <b>${E(s.n)}</b><br>
+        <span style="color:#666;font-size:12px">${E(s.l)} · ★ ${s.r}${dist !== null ? ` (${dist.toFixed(1)} km)` : ''}</span><br>
+        <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <b>${m(s.p)} / night</b>
+          <button type="button" class="btn o sm" onclick="go(${i})">View stay</button>
+        </div>
+      </div>
+    `);
+    bounds.push([s.lat, s.lng]);
+  });
+
+  if (bounds.length === 1) {
+    searchMap.setView(bounds[0], 12);
+  } else if (bounds.length > 1) {
+    searchMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+  }
+};
+
+const initDetailMap = stayObj => {
+  const el = $('#detail-map');
+  if (!el || typeof L === 'undefined') return;
+  if (detailMap) {
+    detailMap.remove();
+    detailMap = null;
+  }
+  const lat = Number.isFinite(stayObj.lat) ? stayObj.lat : -8.6913;
+  const lng = Number.isFinite(stayObj.lng) ? stayObj.lng : 115.1686;
+  detailMap = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], 14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(detailMap);
+  L.marker([lat, lng]).addTo(detailMap).bindPopup(`<b>${E(stayObj.n)}</b><br>${E(stayObj.l)}`);
+};
+
+const upd = async () => {
+  saveState();
+  await geocodePlace(q);
+  try {
+    const params = new URLSearchParams({ q: q.trim(), maxPrice: mx, minRating: rt, sort: so });
+    await api(`/stays?${params.toString()}`);
+  } catch {}
+  $('#res').innerHTML = res();
+  syncSearchMapMarkers();
+};
 
 const search = () => nav('search') + `<main class="w"><div class="fl">
-  <label>Destination<input id="fl-q" type="text" placeholder="Where to?" value="${E(q)}" oninput="q=this.value;upd()"></label>
-  <label>Check-in<input type="date" min="2026-12-08" value="${ci}" onchange="ci=this.value||ci;fix();render(1)"></label>
+  <label>Destination<input id="fl-q" type="text" placeholder="Any place or stay..." value="${E(q)}" oninput="q=this.value;upd()"></label>
+  <button type="button" class="btn ${nearMeOnly ? '' : 'o'} sm" onclick="requestNearMe()">${nearMeOnly ? '✓ Within 25 km of me' : 'Near me (25 km)'}</button>
+  <label>Check-in<input type="date" min="2026-12-14" value="${ci}" onchange="ci=this.value||ci;fix();render(1)"></label>
   <label>Check-out<input type="date" value="${co}" onchange="co=this.value||co;fix();render(1)"></label>
   <label>Guests<select onchange="g=+this.value;upd()">${[1, 2, 3, 4, 5, 6].map(n => `<option${n == g ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
   <label>Max price <b id="pv">${m(mx)}</b><input type="range" min="100" max="500" step="5" value="${mx}" oninput="mx=+this.value;$('#pv').textContent=m(mx);upd()"></label>
   <div><div class="mu" style="font-size:14px;font-weight:500">Rating</div><div class="ch">${[[0, 'Any'], [4.5, '4.5+'], [4.8, '4.8+']].map(([v, t]) => `<button class="chip${rt == v ? ' on' : ''}" aria-pressed="${rt == v}" onclick="rt=${v};saveState();render(1)">${t}</button>`).join('')}</div></div>
   <label>Sort by<select onchange="so=this.value;upd()">${[['rec', 'Recommended'], ['p', 'Price: low to high'], ['r', 'Top rated']].map(([v, t]) => `<option value="${v}"${so == v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-</div><div class="sl"><div id="res">${res()}</div><div class="mapw"><div class="map" id="map">${pins()}</div></div></div></main>` + foot;
+</div><div class="sl"><div id="res">${res()}</div><div class="mapw"><div class="map" id="map" style="height:460px;border-radius:12px;overflow:hidden"></div></div></div></main>` + foot;
 
-/* EXPERIENCES PAGE */
+const bookExperience = async idx => {
+  const item = EXP[idx];
+  expBooked = item;
+  try {
+    await api('/experiences/book', {
+      method: 'POST',
+      body: JSON.stringify({ experienceName: item.n, guests: g })
+    });
+  } catch {}
+  render();
+};
+
 const experiences = () => {
   const list = EXP.filter(x => expCat === 'All' || x.cat === expCat);
   return nav('experiences') +
@@ -425,13 +674,12 @@ const experiences = () => {
             <span>★ ${x.r}</span>
             <span><b>${m(x.p)}</b> / person</span>
           </div>
-          <button class="btn f sm" onclick="expBooked=EXP[${EXP.indexOf(x)}];render()">Book experience</button>
+          <button class="btn f sm" onclick="bookExperience(${EXP.indexOf(x)})">Book experience</button>
         </div>
       </article>`).join('')}</div>` +
     `</main>` + foot;
 };
 
-/* DEALS PAGE */
 const copyDeal = code => {
   copiedCode = code;
   promoCode = code;
@@ -470,10 +718,14 @@ const deals = () => nav('deals') +
   }).join('')}</div>` +
   `</main>` + foot;
 
-/* HELP CENTER PAGE */
-const helpSubmit = e => {
+const helpSubmit = async e => {
   e.preventDefault();
-  if (e.target.msg.value.trim().length < 5) return;
+  const topic = e.target.topic.value;
+  const message = e.target.msg.value.trim();
+  if (message.length < 5) return;
+  try {
+    await api('/help/ticket', { method: 'POST', body: JSON.stringify({ topic, message }) });
+  } catch {}
   helpSent = true;
   render(1);
 };
@@ -507,7 +759,7 @@ const tots = () => {
     `<div class="row tt"><b>Total</b><b>${m(c.t)}</b></div>`;
 };
 
-const applyPromo = () => {
+const applyPromo = async () => {
   const input = $('#promo-in');
   const code = (input ? input.value : promoCode).trim().toUpperCase();
   promoErr = '';
@@ -520,6 +772,20 @@ const applyPromo = () => {
     if ($('#pb')) $('#pb').textContent = `Pay ${m(cost(S[id]).t)} and confirm`;
     return;
   }
+  try {
+    const data = await api('/promos/validate', {
+      method: 'POST',
+      body: JSON.stringify({ code, stayId: id, ci, co })
+    });
+    promoCode = code;
+    promoMsg = `Applied ${code} (${data.promo.label}).`;
+    saveState();
+    $('#tot').innerHTML = tots();
+    $('#promo-fb').innerHTML = `<div style="color:var(--ok);font-size:13px;font-weight:600;margin-top:6px">✓ ${E(promoMsg)}</div>`;
+    if ($('#pb')) $('#pb').textContent = `Pay ${m(cost(S[id]).t)} and confirm`;
+    return;
+  } catch {}
+
   if (!PROMOS[code]) {
     promoCode = '';
     saveState();
@@ -548,7 +814,7 @@ const chg = () => {
 
 const stay = () => {
   const s = S[id];
-  return nav('search') + `<main class="w"><p><a class="lk" href="#search">← Back to results</a></p><div class="gal">${s.gal.map(u => `<div style="background-image:url('${E(u)}')"></div>`).join('')}</div><div class="dg"><div><h1>${s.n}</h1><p class="mu">★ ${s.r} · 132 verified reviews · ${s.l}</p><h2>Amenities</h2><ul class="am">${['Private infinity pool', 'Fully equipped kitchen', 'High-speed Wi-Fi', 'Dedicated workspace', 'Air conditioning', 'Free parking'].map(a => `<li>✓ ${a}</li>`).join('')}</ul><h2>About this stay</h2><p>Perched above the coast, this stay pairs open-air living spaces with a private pool and a dedicated workspace. Daily housekeeping and a local host are included.</p><h2>Good to know</h2><div class="g2"><div class="box"><h3>Cancellation policy</h3><p class="mu">Free cancellation until 5 days before check-in. After that, the first night is non-refundable.</p></div><div class="box"><h3>House rules</h3><p class="mu">Check-in after 2:00 PM, check-out by 11:00 AM. No parties or events. No smoking indoors.</p></div></div><h2>Location</h2><div class="map" style="height:200px"><button class="pin" style="left:50%;top:50%">${s.l}</button></div><h2>Guest reviews</h2><div class="row"><b style="font-size:28px">${s.r}</b><span class="mu">132 reviews</span></div>${[['Cleanliness', 98], ['Communication', 100], ['Location', 96], ['Value', 94]].map(([k, v]) => `<div class="row"><span style="width:120px">${k}</span><div class="bar"><i style="width:${v}%"></i></div><span>${(v / 20).toFixed(1)}</span></div>`).join('')}<div class="box"><b>Maria · November 2026</b><p class="mu">Beautiful villa and a very helpful host. The pool was the highlight of our trip.</p></div></div><aside class="bcard"><div class="row"><h2 style="margin:0">${m(s.p)} <small>/ night</small></h2></div><div class="g2f"><label class="fd">Check-in<input id="ci" type="date" min="2026-12-08" value="${ci}" onchange="chg()"></label><label class="fd">Check-out<input id="co" type="date" value="${co}" onchange="chg()"></label></div><label class="fd">Guests<select onchange="g=+this.value;saveState()">${[1, 2, 3, 4, 5, 6].map(n => `<option${n == g ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div id="tot">${tots()}</div><a class="btn f" href="#checkout">Reserve</a><p class="mu" style="text-align:center;margin:8px 0 0">You won’t be charged yet</p></aside></div></main>` + foot;
+  return nav('search') + `<main class="w"><p><a class="lk" href="#search">← Back to results</a></p><div class="gal">${s.gal.map(u => `<div style="background-image:url('${E(u)}')"></div>`).join('')}</div><div class="dg"><div><h1>${s.n}</h1><p class="mu">★ ${s.r} · 132 verified reviews · ${s.l}</p><h2>Amenities</h2><ul class="am">${['Private infinity pool', 'Fully equipped kitchen', 'High-speed Wi-Fi', 'Dedicated workspace', 'Air conditioning', 'Free parking'].map(a => `<li>✓ ${a}</li>`).join('')}</ul><h2>About this stay</h2><p>Perched above the coast, this stay pairs open-air living spaces with a private pool and a dedicated workspace. Daily housekeeping and a local host are included.</p><h2>Good to know</h2><div class="g2"><div class="box"><h3>Cancellation policy</h3><p class="mu">Free cancellation until 5 days before check-in. After that, the first night is non-refundable.</p></div><div class="box"><h3>House rules</h3><p class="mu">Check-in after 2:00 PM, check-out by 11:00 AM. No parties or events. No smoking indoors.</p></div></div><h2>Location</h2><div id="detail-map" class="map" style="height:260px;border-radius:12px;overflow:hidden"></div><h2>Guest reviews</h2><div class="row"><b style="font-size:28px">${s.r}</b><span class="mu">132 reviews</span></div>${[['Cleanliness', 98], ['Communication', 100], ['Location', 96], ['Value', 94]].map(([k, v]) => `<div class="row"><span style="width:120px">${k}</span><div class="bar"><i style="width:${v}%"></i></div><span>${(v / 20).toFixed(1)}</span></div>`).join('')}<div class="box"><b>Maria · November 2026</b><p class="mu">Beautiful villa and a very helpful host. The pool was the highlight of our trip.</p></div></div><aside class="bcard"><div class="row"><h2 style="margin:0">${m(s.p)} <small>/ night</small></h2></div><div class="g2f"><label class="fd">Check-in<input id="ci" type="date" min="2026-12-14" value="${ci}" onchange="chg()"></label><label class="fd">Check-out<input id="co" type="date" value="${co}" onchange="chg()"></label></div><label class="fd">Guests<select onchange="g=+this.value;saveState()">${[1, 2, 3, 4, 5, 6].map(n => `<option${n == g ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div id="tot">${tots()}</div><a class="btn f" href="#checkout">Reserve</a><p class="mu" style="text-align:center;margin:8px 0 0">You won’t be charged yet</p></aside></div></main>` + foot;
 };
 
 const chk = () => {
@@ -556,7 +822,7 @@ const chk = () => {
   return `<header class="hd"><div class="w"><a class="lg" href="#home">◆ StayVista</a><span class="mu" style="margin-left:auto">🔒 Secure checkout</span></div></header><main class="w ck"><div><ol class="steps"><li>✓ Select stay</li><li>✓ Guest details</li><li class="on">3 Payment</li></ol><form novalidate onsubmit="pay(event)"><div id="pe" class="ban" role="alert" hidden></div><section class="box"><h2 style="margin-top:0">Guest details</h2><div class="g2f">${fld('n', 'Full name', 'text', u ? nm : '', 'name')}${fld('e', 'Email', 'email', u ? em : '', 'email')}</div></section><section class="box"><h2 style="margin-top:0">Promo code</h2><div class="row" style="gap:10px"><input id="promo-in" type="text" value="${E(promoCode)}" placeholder="Enter OCEAN25, SANTORINI20, CLIFF45, or STAY50" style="flex:1;padding:10px 12px;border:1px solid var(--b);border-radius:10px;background:var(--s)"><button type="button" class="btn o" onclick="applyPromo()">Apply</button></div><div id="promo-fb">${promoCode && PROMOS[promoCode] ? `<div style="color:var(--ok);font-size:13px;font-weight:600;margin-top:6px">✓ Applied ${E(promoCode)} (${PROMOS[promoCode].label}).</div>` : ''}</div></section><section class="box"><h2 style="margin-top:0">Payment</h2>${fld('c', 'Card number', 'text', '', 'cc-number', '1234 5678 9012 3456')}<div class="g2f">${fld('x', 'Expiry (MM/YY)', 'text', '', 'cc-exp', '08/28')}${fld('v', 'CVC', 'text', '', 'cc-csc', '123')}</div><small>Demo only: a card number ending in 0000 simulates a declined payment.</small></section><button class="btn f" id="pb">Pay ${m(c.t)} and confirm</button><p class="mu">Payments are encrypted. Free cancellation until 5 days before check-in.</p></form></div><aside class="bcard"><div class="im" style="${im(s)};border-radius:10px;height:110px;margin-bottom:12px"></div><h3>${s.n}</h3><p class="mu">${ci} to ${co} · ${g} guests</p><div id="tot">${tots()}</div></aside></main>`;
 };
 
-const pay = e => {
+const pay = async e => {
   e.preventDefault();
   const f = e.target, v = n => f[n].value.trim(), er = {}, cc = v('c').replace(/\s/g, '');
   if (v('n').length < 2) er.n = 'Enter the guest’s full name.';
@@ -577,12 +843,60 @@ const pay = e => {
   const pb = $('#pb');
   pb.disabled = true;
   pb.textContent = 'Processing…';
-  setTimeout(() => {
+
+  try {
+    const data = await api('/bookings', {
+      method: 'POST',
+      body: JSON.stringify({
+        stayId: id,
+        guestName: v('n'),
+        guestEmail: v('e'),
+        cardNumber: cc,
+        ci,
+        co,
+        guests: g,
+        promoCode
+      })
+    });
+    const bkItem = data.booking || {};
+    ref = bkItem.ref;
+    bk.unshift({
+      s: bkItem.s ?? id,
+      ref: bkItem.ref,
+      ci: bkItem.ci || ci,
+      co: bkItem.co || co,
+      t: bkItem.t ?? cost(S[id]).t,
+      guests: bkItem.guests ?? g,
+      location: bkItem.location || S[id]?.l || '',
+      stayName: bkItem.stayName || S[id]?.n || '',
+      guestName: bkItem.guestName || v('n'),
+      guestEmail: bkItem.guestEmail || v('e'),
+      promoCode: bkItem.promoCode || promoCode || '',
+      discount: bkItem.discount || 0,
+      createdAt: bkItem.createdAt || new Date().toISOString()
+    });
+  } catch {
     ref = 'SV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-    bk.unshift({ s: id, ref, ci, co, t: cost(S[id]).t });
-    saveState();
-    location.hash = 'confirmed';
-  }, 900);
+    const c = cost(S[id]);
+    bk.unshift({
+      s: id,
+      ref,
+      ci,
+      co,
+      t: c.t,
+      guests: g,
+      location: S[id]?.l || '',
+      stayName: S[id]?.n || '',
+      guestName: v('n'),
+      guestEmail: v('e'),
+      promoCode,
+      discount: c.d,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  saveState();
+  location.hash = 'confirmed';
 };
 
 const conf = () => {
@@ -596,7 +910,7 @@ const auth = md => {
   return nav('') + `<main class="w au"><div class="ap"><h2 style="margin-top:0">Unlock member rates</h2><p>Up to 20% off hotels and villas, free cancellation on flexible stays and 2× points on every trip.</p><blockquote>“StayVista unlocked member rates that saved us $2,295 on our Maldives vacation.”<br><small>Sarah &amp; David Miller</small></blockquote><p><b>2M+</b> guests · <b>120+</b> countries · <b>4.9/5</b> rating</p></div><form class="box" novalidate onsubmit="sub(event,${s})"><h1 style="margin-top:0">${s ? 'Create your account' : 'Welcome back'}</h1>${s ? fld('n', 'Full name', 'text', '', 'name') : ''}${fld('e', 'Email address', 'email', '', 'email')}<label class="fd">Password<input name="p" type="password" autocomplete="${s ? 'new-password' : 'current-password'}" aria-describedby="er-p"><span class="er" id="er-p"></span></label>${s ? '<small>Use at least 8 characters.</small>' : ''}<button class="btn f">${s ? 'Create account' : 'Log in'}</button><p class="mu">${s ? 'Already a member? <a class="lk" href="#login">Log in</a>' : 'New here? <a class="lk" href="#signup">Create an account</a>'}</p></form></main>` + foot;
 };
 
-const sub = (e, s) => {
+const sub = async (e, s) => {
   e.preventDefault();
   const f = e.target, er = {};
   if (s && f.n.value.trim().length < 2) er.n = 'Enter your full name.';
@@ -605,19 +919,147 @@ const sub = (e, s) => {
   ['n', 'e', 'p'].forEach(k => { const x = $('#er-' + k); if (x) x.textContent = er[k] || ''; });
   const ks = Object.keys(er);
   if (ks.length) { f[ks[0]].focus(); return; }
+
+  const emailVal = f.e.value.trim().toLowerCase();
+  const fallbackName = emailVal.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const nameVal = s ? f.n.value.trim() : fallbackName;
+
+  try {
+    const endpoint = s ? '/auth/signup' : '/auth/login';
+    const payload = s ? { name: nameVal, email: emailVal, password: f.p.value } : { email: emailVal, password: f.p.value };
+    const data = await api(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+    token = data.token || '';
+    nm = data.user?.name || nameVal;
+    em = data.user?.email || emailVal;
+    bk = Array.isArray(data.user?.bookings)
+      ? data.user.bookings.map(b => ({
+          s: b.stay_id ?? b.s ?? 0,
+          ref: b.ref,
+          ci: b.ci,
+          co: b.co,
+          t: b.total ?? b.t,
+          guests: b.guests || 2,
+          location: b.location || S[b.stay_id ?? b.s ?? 0]?.l || '',
+          stayName: b.stayName || b.stay_name || S[b.stay_id ?? b.s ?? 0]?.n || '',
+          guestName: b.guestName || b.guest_name || '',
+          guestEmail: b.guestEmail || b.guest_email || '',
+          promoCode: b.promoCode || b.promo_code || '',
+          discount: b.discount || 0,
+          createdAt: b.createdAt || b.created_at || ''
+        }))
+      : [];
+    sv = new Set(Array.isArray(data.user?.savedStays) ? data.user.savedStays : []);
+  } catch (err) {
+    const target = s && /exists/i.test(err.message) ? '#er-e' : '#er-p';
+    if ($(target)) $(target).textContent = err.message || 'Authentication failed.';
+    return;
+  }
+
   u = 1;
-  em = f.e.value.trim();
-  if (s) nm = f.n.value.trim();
+  profSaved = false;
+  profErr = '';
+  cancelMsg = '';
+  cancelErr = '';
+  cancellingRef = '';
+  expandedRef = '';
   const dest = (returnTo && returnTo !== 'home') ? returnTo : (q ? 'search' : 'profile');
   returnTo = '';
   saveState();
   location.hash = dest;
 };
 
+const saveProfile = async e => {
+  e.preventDefault();
+  profSaved = false;
+  profErr = '';
+  const nextName = e.target.n.value.trim() || nm;
+  const nextEmail = e.target.e.value.trim().toLowerCase() || em;
+
+  try {
+    if (token) {
+      const data = await api('/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ name: nextName, email: nextEmail })
+      });
+      nm = data.user?.name || nextName;
+      em = data.user?.email || nextEmail;
+    } else {
+      nm = nextName;
+      em = nextEmail;
+    }
+    profSaved = true;
+  } catch (err) {
+    profErr = err.message || 'Could not update profile.';
+  }
+
+  saveState();
+  render(1);
+};
+
+const toggleBookingDetails = bookingRef => {
+  expandedRef = expandedRef === bookingRef ? '' : bookingRef;
+  render(1);
+};
+
+const stayNights = b => {
+  const diff = Math.round((new Date(b.co) - new Date(b.ci)) / 864e5);
+  return Number.isFinite(diff) && diff > 0 ? diff : 1;
+};
+
+const cancelBooking = async bookingRef => {
+  if (cancellingRef) return;
+  cancelMsg = '';
+  cancelErr = '';
+  cancellingRef = bookingRef;
+  render(1);
+
+  try {
+    await wait(900);
+    if (token) {
+      const data = await api(`/bookings/${encodeURIComponent(bookingRef)}`, { method: 'DELETE' });
+      bk = Array.isArray(data.bookings) ? data.bookings : bk.filter(item => item.ref !== bookingRef);
+    } else {
+      bk = bk.filter(item => item.ref !== bookingRef);
+    }
+    if (expandedRef === bookingRef) expandedRef = '';
+    cancelMsg = `Booking ${bookingRef} cancelled and refund initiated.`;
+    saveState();
+  } catch (err) {
+    cancelErr = err.message || 'Could not cancel booking.';
+  } finally {
+    cancellingRef = '';
+    render(1);
+  }
+};
+
 const prof = () => {
   if (!u) { startAuth('login'); return ''; }
-  const all = bk.concat([{ s: 2, ref: 'SV-7K2M9Q', ci: '2026-10-14', co: '2026-10-18', t: 2295 }]);
-  return nav('') + `<main class="w"><div class="box ph"><div class="avl">${ini()}</div><div><h1 style="margin:0">${E(nm)}</h1><p class="mu" style="margin:0">Member since Oct 2023 · 24 nights stayed · 12,450 points</p></div><button class="btn o" style="margin-left:auto" onclick="u=0;saveState();location.hash='home'">Log out</button></div><div class="g2"><section><h2>Personal details</h2><form class="box" onsubmit="event.preventDefault();nm=this.n.value.trim()||nm;em=this.e.value.trim()||em;saveState();render(1)">${fld('n', 'Full name', 'text', nm, 'name')}${fld('e', 'Email', 'email', em, 'email')}<button class="btn">Save changes</button></form></section><section><h2>Bookings</h2>${all.map(b => `<div class="box"><div class="row"><b>${S[b.s].n}</b><b>${m(b.t)}</b></div><div class="row mu"><span>${b.ci} to ${b.co}</span><span>${b.co < '2026-12-08' ? 'Completed' : 'Upcoming'} · ${b.ref}</span></div></div>`).join('')}</section></div><h2>Saved stays</h2>${sv.size ? `<div class="g3">${[...sv].map(card).join('')}</div>` : '<p class="mu">No saved stays yet. Tap ♥ on any stay to save it.</p>'}</main>` + foot;
+  return nav('') + `<main class="w"><div class="box ph"><div class="avl">${ini()}</div><div><h1 style="margin:0">${E(nm)}</h1><p class="mu" style="margin:0">${E(em)}</p></div><button class="btn o" style="margin-left:auto" onclick="u=0;token='';bk=[];sv=new Set();profSaved=false;profErr='';cancelMsg='';cancelErr='';cancellingRef='';expandedRef='';saveState();location.hash='home'">Log out</button></div><div class="g2"><section><h2>Personal details</h2><form class="box" onsubmit="saveProfile(event)">${profSaved ? '<div class="okban" style="margin-bottom:12px">✓ Profile updated.</div>' : ''}${profErr ? `<div class="ban" style="margin-bottom:12px">${E(profErr)}</div>` : ''}${fld('n', 'Full name', 'text', nm, 'name')}${fld('e', 'Email', 'email', em, 'email')}<button class="btn">Save changes</button></form></section><section><h2>Bookings</h2>${cancelMsg ? `<div class="okban" style="margin-bottom:12px">✓ ${E(cancelMsg)}</div>` : ''}${cancelErr ? `<div class="ban" style="margin-bottom:12px">${E(cancelErr)}</div>` : ''}${bk.length ? bk.map(b => {
+    const stayObj = S[b.s] || {};
+    const title = b.stayName || stayObj.n || 'Stay';
+    const loc = b.location || stayObj.l || 'Destination';
+    const guestsCount = b.guests || 2;
+    const isOpen = expandedRef === b.ref;
+    const bookedDate = b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently';
+    return `<div class="box">
+      <div class="row"><b>${E(title)}</b><b>${m(b.t)}</b></div>
+      <div class="row mu"><span>${E(loc)} · ${guestsCount} ${guestsCount === 1 ? 'guest' : 'guests'}</span><span>${b.co < '2026-12-14' ? 'Completed' : 'Upcoming'} · ${E(b.ref)}</span></div>
+      <div class="row" style="margin-top:10px;gap:8px;justify-content:flex-start;flex-wrap:wrap">
+        <button type="button" class="btn o sm" onclick="toggleBookingDetails('${E(b.ref)}')">${isOpen ? 'Hide details' : 'View details'}</button>
+        ${b.co >= '2026-12-14' ? `<button type="button" class="btn o sm" ${cancellingRef === b.ref ? 'disabled' : ''} onclick="cancelBooking('${E(b.ref)}')">${cancellingRef === b.ref ? 'Cancelling…' : 'Cancel booking'}</button>` : ''}
+      </div>
+      ${isOpen ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--b);font-size:14px">
+        <div class="row"><span>Location</span><b>${E(loc)}</b></div>
+        <div class="row"><span>Check-in – Check-out</span><b>${E(b.ci)} → ${E(b.co)} (${stayNights(b)} nights)</b></div>
+        <div class="row"><span>Guests</span><b>${guestsCount} ${guestsCount === 1 ? 'person' : 'people'}</b></div>
+        ${b.guestName ? `<div class="row"><span>Guest name</span><span>${E(b.guestName)}</span></div>` : ''}
+        ${b.guestEmail ? `<div class="row"><span>Guest email</span><span>${E(b.guestEmail)}</span></div>` : ''}
+        ${b.promoCode ? `<div class="row"><span>Promo applied</span><span>${E(b.promoCode)}${b.discount ? ` (−${m(b.discount)})` : ''}</span></div>` : ''}
+        <div class="row"><span>Booked on</span><span>${E(bookedDate)}</span></div>
+        <div class="row"><span>Reference</span><code>${E(b.ref)}</code></div>
+      </div>` : ''}
+    </div>`;
+  }).join('') : '<p class="mu">No bookings yet.</p>'}</section></div><h2>Saved stays</h2>${sv.size ? `<div class="g3">${[...sv].map(card).join('')}</div>` : '<p class="mu">No saved stays yet. Tap ♥ on any stay to save it.</p>'}</main>` + foot;
 };
 
 const R = {
@@ -634,10 +1076,13 @@ const R = {
   profile: prof
 };
 
-const render = k => {
+const render = async k => {
   const h = location.hash.slice(1);
+  if (h === 'search' && q.trim()) await geocodePlace(q);
   $('#app').innerHTML = (R[h] || home)();
   if (!k) scrollTo(0, 0);
+  if (h === 'search') initSearchMap();
+  else if (h === 'stay') initDetailMap(S[id]);
 };
 
 addEventListener('hashchange', () => render());
