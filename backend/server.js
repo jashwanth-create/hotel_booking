@@ -2,11 +2,16 @@ const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
 const path = require('path');
+const fs = require('fs');
 const { DatabaseSync } = require('node:sqlite');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
-const db = new DatabaseSync(path.join(__dirname, 'stayvista.sqlite'));
+
+const defaultDbPath = path.join(__dirname, 'stayvista.sqlite');
+const dbPath = process.env.SQLITE_PATH || defaultDbPath;
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+const db = new DatabaseSync(dbPath);
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
@@ -25,6 +30,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, '..')));
 
 db.exec(`
   PRAGMA journal_mode = WAL;
@@ -130,7 +136,6 @@ db.exec(`
   );
 `);
 
-// Ensure columns exist if upgrading an existing SQLite file
 const expCols = db.prepare("PRAGMA table_info('experience_bookings')").all().map(c => c.name);
 if (!expCols.includes('user_id')) {
   db.exec('ALTER TABLE experience_bookings ADD COLUMN user_id TEXT');
@@ -149,176 +154,16 @@ const DEST_IMGS = {
 
 if (db.prepare('SELECT COUNT(*) AS c FROM stays').get().c === 0) {
   const seedStays = [
-    [
-      0,
-      'Seaside Paradise Villa',
-      'Seminyak, Bali',
-      145,
-      4.8,
-      -8.6913,
-      115.1686,
-      'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-      [
-        'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=',
-        'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      1,
-      'Jungle Retreat Lodge',
-      'Ubud, Bali',
-      210,
-      4.9,
-      -8.5069,
-      115.2625,
-      'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      [
-        'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-        'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      2,
-      'Oceanfront Villa Seminyak',
-      'Seminyak, Bali',
-      420,
-      4.95,
-      -8.6865,
-      115.1585,
-      'https://media.vrbo.com/lodging/100000000/99630000/99621800/99621724/1128ddce.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      [
-        'https://media.vrbo.com/lodging/100000000/99630000/99621800/99621724/1128ddce.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-        'https://samui-island-realty.com/wp-content/smush-webp/2026/10/Modern-Tropical-Villa-2-1170x689.jpeg.webp',
-        'https://images.trvl-media.com/lodging/34000000/33660000/33657300/33657267/a78ad121.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-        'https://www.maisonvalentina.net/blog/wp-content/uploads/2017/08/naples-fl-bathroom-with-a-long-view-over-gulf-of-mexico-7.jpg',
-        'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill'
-      ]
-    ],
-    [
-      3,
-      'Royal Palm Resort',
-      'Nusa Dua, Bali',
-      320,
-      4.7,
-      -8.8005,
-      115.2333,
-      'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
-      [
-        'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg',
-        'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      4,
-      'Caldera Cliff Cave Suite',
-      'Oia, Santorini',
-      290,
-      4.9,
-      36.4618,
-      25.3753,
-      'https://santorinidave.com/wp-content/uploads/2025/09/me-at-the-katikies-infinity-pool.jpeg',
-      [
-        'https://santorinidave.com/wp-content/uploads/2025/09/me-at-the-katikies-infinity-pool.jpeg',
-        'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      5,
-      'Aegean Sunset Horizon Villa',
-      'Fira, Santorini',
-      360,
-      4.85,
-      36.4166,
-      25.4324,
-      'https://images.unsplash.com/photo-1785943013943-d05eb858c964?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-      [
-        'https://images.unsplash.com/photo-1785943013943-d05eb858c964?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-        'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      6,
-      'Shinjuku Sky Tower Hotel',
-      'Shinjuku, Tokyo',
-      240,
-      4.8,
-      35.6938,
-      139.7034,
-      'https://ak-d.tripcdn.com/images/1mi1p224x9ax5vn8bFAA2.jpg?proc=source/trip',
-      [
-        'https://ak-d.tripcdn.com/images/1mi1p224x9ax5vn8bFAA2.jpg?proc=source/trip',
-        'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1590490360182-c33db5773342?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      7,
-      'Ginza Neon Panorama Suite',
-      'Ginza, Tokyo',
-      275,
-      4.75,
-      35.6717,
-      139.7649,
-      'https://images.unsplash.com/photo-1782307873132-2c713c11c1a6?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-      [
-        'https://images.unsplash.com/photo-1782307873132-2c713c11c1a6?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-        'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      8,
-      'Emerald Lagoon Water Villa',
-      'Baa Atoll, Maldives',
-      480,
-      4.95,
-      5.1456,
-      73.0812,
-      'https://www.joali.com/media/bxxhqlqe/joali_sunsetluxuryvilla_18_2000.jpg?format=webp&v=1698418377',
-      [
-        'https://www.joali.com/media/bxxhqlqe/joali_sunsetluxuryvilla_18_2000.jpg?format=webp&v=1698418377',
-        'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1573843981894-066e7413cb96?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1505881502353-a1986add3762?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ],
-    [
-      9,
-      'Coral Reef Overwater Bungalow',
-      'North Male, Maldives',
-      390,
-      4.9,
-      4.3519,
-      73.5093,
-      'https://so-hotels.com/wp-content/uploads/sites/19/2024/03/so-maldives-water-villas-intro-650x800-1.jpg',
-      [
-        'https://so-hotels.com/wp-content/uploads/sites/19/2024/03/so-maldives-water-villas-intro-650x800-1.jpg',
-        'https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80'
-      ]
-    ]
+    [0, 'Seaside Paradise Villa', 'Seminyak, Bali', 145, 4.8, -8.6913, 115.1686, 'https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=', ['https://cf.bstatic.com/xdata/images/hotel/max1024x768/699658531.jpg?k=a83a308a341159f4038f0f45597b8a8c1011bcbe3878ba290515c0c7a8982b69&o=', 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80']],
+    [1, 'Jungle Retreat Lodge', 'Ubud, Bali', 210, 4.9, -8.5069, 115.2625, 'https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill', ['https://images.trvl-media.com/lodging/7000000/6150000/6141600/6141502/961cfd8c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill', 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80']],
+    [2, 'Oceanfront Villa Seminyak', 'Seminyak, Bali', 420, 4.95, -8.6865, 115.1585, 'https://media.vrbo.com/lodging/100000000/99630000/99621800/99621724/1128ddce.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill', ['https://media.vrbo.com/lodging/100000000/99630000/99621800/99621724/1128ddce.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill', 'https://samui-island-realty.com/wp-content/smush-webp/2026/10/Modern-Tropical-Villa-2-1170x689.jpeg.webp', 'https://images.trvl-media.com/lodging/34000000/33660000/33657300/33657267/a78ad121.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill', 'https://www.maisonvalentina.net/blog/wp-content/uploads/2017/08/naples-fl-bathroom-with-a-long-view-over-gulf-of-mexico-7.jpg', 'https://images.trvl-media.com/lodging/39000000/38110000/38105700/38105627/ee0cfa6c.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill']],
+    [3, 'Royal Palm Resort', 'Nusa Dua, Bali', 320, 4.7, -8.8005, 115.2333, 'https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg', ['https://images.pexels.com/photos/32719062/pexels-photo-32719062.jpeg?cs=srgb&dl=pexels-agus-jaya-2153430597-32719062.jpg&fm=jpg', 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1561501900-3701fa6a0864?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1200&q=80']],
+    [4, 'Caldera Cliff Cave Suite', 'Oia, Santorini', 290, 4.9, 36.4618, 25.3753, 'https://santorinidave.com/wp-content/uploads/2025/09/me-at-the-katikies-infinity-pool.jpeg', ['https://santorinidave.com/wp-content/uploads/2025/09/me-at-the-katikies-infinity-pool.jpeg', 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?auto=format&fit=crop&w=1200&q=80']],
+    [5, 'Aegean Sunset Horizon Villa', 'Fira, Santorini', 360, 4.85, 36.4166, 25.4324, 'https://images.unsplash.com/photo-1785943013943-d05eb858c964?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', ['https://images.unsplash.com/photo-1785943013943-d05eb858c964?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1200&q=80']],
+    [6, 'Shinjuku Sky Tower Hotel', 'Shinjuku, Tokyo', 240, 4.8, 35.6938, 139.7034, 'https://ak-d.tripcdn.com/images/1mi1p224x9ax5vn8bFAA2.jpg?proc=source/trip', ['https://ak-d.tripcdn.com/images/1mi1p224x9ax5vn8bFAA2.jpg?proc=source/trip', 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1590490360182-c33db5773342?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=80']],
+    [7, 'Ginza Neon Panorama Suite', 'Ginza, Tokyo', 275, 4.75, 35.6717, 139.7649, 'https://images.unsplash.com/photo-1782307873132-2c713c11c1a6?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', ['https://images.unsplash.com/photo-1782307873132-2c713c11c1a6?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80']],
+    [8, 'Emerald Lagoon Water Villa', 'Baa Atoll, Maldives', 480, 4.95, 5.1456, 73.0812, 'https://www.joali.com/media/bxxhqlqe/joali_sunsetluxuryvilla_18_2000.jpg?format=webp&v=1698418377', ['https://www.joali.com/media/bxxhqlqe/joali_sunsetluxuryvilla_18_2000.jpg?format=webp&v=1698418377', 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1573843981894-066e7413cb96?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1505881502353-a1986add3762?auto=format&fit=crop&w=1200&q=80']],
+    [9, 'Coral Reef Overwater Bungalow', 'North Male, Maldives', 390, 4.9, 4.3519, 73.5093, 'https://so-hotels.com/wp-content/uploads/sites/19/2024/03/so-maldives-water-villas-intro-650x800-1.jpg', ['https://so-hotels.com/wp-content/uploads/sites/19/2024/03/so-maldives-water-villas-intro-650x800-1.jpg', 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80']]
   ];
 
   const insStay = db.prepare('INSERT INTO stays (id, n, l, p, r, lat, lng, img, gal_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -370,9 +215,17 @@ const verifyPass = (pass, stored) => {
   return crypto.timingSafeEqual(Buffer.from(key, 'hex'), crypto.scryptSync(pass, salt, 64));
 };
 
+const toUtcDayMs = isoDate => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ''))) return NaN;
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+};
+
 const nightsBetween = (ci, co) => {
-  const diff = Math.round((new Date(co) - new Date(ci)) / 864e5);
-  return Number.isFinite(diff) && diff > 0 ? diff : 1;
+  const start = toUtcDayMs(ci);
+  const end = toUtcDayMs(co);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
+  return Math.round((end - start) / 864e5);
 };
 
 const distanceKm = (lat1, lng1, lat2, lng2) => {
@@ -419,7 +272,6 @@ const isStayNearbyExp = (expLoc, stayObj) => {
   const expParts = String(expLoc || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   const stayParts = String(stayObj?.l || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
 
-  // Check shared region/country/city parts
   if (expParts.some(ep => stayParts.some(sp => sp.includes(ep) || ep.includes(sp)))) {
     return true;
   }
@@ -443,7 +295,7 @@ const isDateInStayRange = (expDate, ci, co) => {
 };
 
 const calculateQuote = (stayPrice, ci, co, code) => {
-  const nights = nightsBetween(ci, co);
+  const nights = Math.max(1, nightsBetween(ci, co));
   const accommodation = stayPrice * nights;
   const cleanCode = String(code || '').trim().toUpperCase();
   const promo = cleanCode ? db.prepare('SELECT * FROM promos WHERE code = ?').get(cleanCode) : null;
@@ -502,7 +354,7 @@ const formatExpBookingRow = b => ({
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, engine: 'SQLite', service: 'StayVista API' });
+  res.json({ ok: true, engine: 'SQLite', service: 'StayVista API', dbPath });
 });
 
 app.get('/api/stays', (req, res) => {
@@ -754,8 +606,25 @@ app.post('/api/bookings', (req, res) => {
   if (!/^\d{16}$/.test(digits)) return res.status(400).json({ error: 'Enter a valid 16-digit card number.' });
   if (digits.endsWith('0000')) return res.status(402).json({ error: 'Your payment was declined. Try another card or contact your bank.' });
 
+  const checkIn = String(ci || '2026-12-18').trim();
+  const checkOut = String(co || '2026-12-21').trim();
+  if (nightsBetween(checkIn, checkOut) < 1) {
+    return res.status(400).json({ error: 'Check-out date must be after check-in date.' });
+  }
+
   const stay = db.prepare('SELECT * FROM stays WHERE id = ?').get(Number(stayId)) || db.prepare('SELECT * FROM stays LIMIT 1').get();
-  const quote = calculateQuote(stay.p, ci || '2026-12-18', co || '2026-12-21', promoCode);
+
+  const overlap = db.prepare(`
+    SELECT ref FROM bookings
+    WHERE stay_id = ? AND NOT (co <= ? OR ci >= ?)
+    LIMIT 1
+  `).get(stay.id, checkIn, checkOut);
+
+  if (overlap) {
+    return res.status(409).json({ error: 'This stay is already booked for overlapping dates.' });
+  }
+
+  const quote = calculateQuote(stay.p, checkIn, checkOut, promoCode);
 
   const token = req.header('x-auth-token');
   let user = token ? db.prepare('SELECT * FROM users WHERE token = ?').get(token) : null;
@@ -771,9 +640,9 @@ app.post('/api/bookings', (req, res) => {
     location: stay.l,
     guestName: guestName.trim(),
     guestEmail: (guestEmail || '').trim(),
-    ci: ci || '2026-12-18',
-    co: co || '2026-12-21',
-    guests: Number(guests) || 2,
+    ci: checkIn,
+    co: checkOut,
+    guests: Math.max(1, Number(guests) || 2),
     promoCode: quote.promoCode,
     discount: quote.discount,
     total: quote.total,

@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const m = n => '$' + n.toLocaleString('en-US');
 const E = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const API = 'http://localhost:4000/api';
+const API = '/api';
 const NEARBY_KM = 25;
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1571984405176-5958bd9ac31d?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D';
