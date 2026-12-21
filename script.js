@@ -487,9 +487,55 @@ const cost = s => {
 const ini = () => nm.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 const go = i => { id = i; saveState(); location.hash = 'stay'; };
 
+let saveNotice = '', saveNoticeTimer = null;
+
+const showSaveNotice = msg => {
+  saveNotice = msg || 'Please log in first to save stays.';
+  if (saveNoticeTimer) clearTimeout(saveNoticeTimer);
+  const existing = document.getElementById('sv-save-notice');
+  if (existing) existing.remove();
+
+  const bar = document.createElement('div');
+  bar.id = 'sv-save-notice';
+  bar.setAttribute('role', 'status');
+  bar.setAttribute('aria-live', 'polite');
+  bar.style.cssText = 'position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(92vw,540px);margin:0;padding:12px 16px;border-radius:12px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.16);font-size:14px;font-weight:500;line-height:1.4;box-shadow:0 14px 34px rgba(15,23,42,.32);display:flex;align-items:center;gap:10px';
+
+  const dot = document.createElement('span');
+  dot.textContent = '♥';
+  dot.style.cssText = 'color:#f59e0b;font-size:15px;flex-shrink:0';
+
+  const text = document.createElement('span');
+  text.textContent = saveNotice;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.textContent = '×';
+  closeBtn.setAttribute('aria-label', 'Dismiss notification');
+  closeBtn.style.cssText = 'margin-left:auto;background:none;border:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;opacity:.8';
+  closeBtn.onclick = () => {
+    saveNotice = '';
+    if (saveNoticeTimer) clearTimeout(saveNoticeTimer);
+    bar.remove();
+  };
+
+  bar.append(dot, text, closeBtn);
+  document.body.appendChild(bar);
+
+  saveNoticeTimer = setTimeout(() => {
+    saveNotice = '';
+    const el = document.getElementById('sv-save-notice');
+    if (el) el.remove();
+  }, 4000);
+};
+
 const hrt = async (i, b, ev) => {
   const e = ev || window.event;
   if (e) e.stopPropagation();
+  if (!u || !token) {
+    showSaveNotice('Please log in first to save stays.');
+    return;
+  }
   if (sv.has(i)) {
     sv.delete(i);
     b.classList.remove('on');
@@ -498,17 +544,33 @@ const hrt = async (i, b, ev) => {
     b.classList.add('on');
   }
   saveState();
-  if (token) {
-    try {
-      const data = await api('/saved-stays/toggle', {
-        method: 'POST',
-        body: JSON.stringify({ stayId: i })
-      });
-      if (Array.isArray(data.savedStays)) {
-        sv = new Set(data.savedStays);
-        saveState();
-      }
-    } catch {}
+  try {
+    const data = await api('/saved-stays/toggle', {
+      method: 'POST',
+      body: JSON.stringify({ stayId: i })
+    });
+    if (Array.isArray(data.savedStays)) {
+      sv = new Set(data.savedStays);
+      saveState();
+    }
+  } catch (err) {
+    if (err && (err.status === 401 || err.data?.requiresAuth)) {
+      u = 0;
+      token = '';
+      sv = new Set();
+      saveState();
+      render(1);
+      showSaveNotice('Please log in first to save stays.');
+      return;
+    }
+    if (sv.has(i)) {
+      sv.delete(i);
+      if (b) b.classList.remove('on');
+    } else {
+      sv.add(i);
+      if (b) b.classList.add('on');
+    }
+    saveState();
   }
 };
 
