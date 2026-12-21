@@ -249,7 +249,7 @@ let helpQ = '', helpSent = false, copiedCode = '';
 let promoCode = saved.promoCode || '', promoMsg = '', promoErr = '';
 let profSaved = false, profErr = '';
 let cancelMsg = '', cancelErr = '', cancellingRef = '', expandedRef = '';
-let placeOrigin = null, locStatus = '';
+let placeOrigin = null, locStatus = '', authNotice = '';
 let searchMap = null, detailMap = null, searchMarkersLayer = null;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -510,6 +510,21 @@ const hrt = async (i, b, ev) => {
       }
     } catch {}
   }
+};
+
+const requireAuthForBooking = msg => {
+  if (u && token) return true;
+  authNotice = msg || 'Please log in or sign up before booking a stay.';
+  const cur = location.hash.slice(1) || 'home';
+  if (cur !== 'login' && cur !== 'signup') returnTo = cur;
+  saveState();
+  location.hash = 'login';
+  return false;
+};
+
+const reserveStay = () => {
+  if (!requireAuthForBooking('Please log in or sign up before booking a stay.')) return;
+  location.hash = 'checkout';
 };
 
 const startAuth = mode => {
@@ -954,10 +969,11 @@ const chg = () => {
 
 const stay = () => {
   const s = S[id];
-  return nav('search') + `<main class="w"><p><a class="lk" href="#search">← Back to results</a></p><div class="gal">${s.gal.map(u => `<div style="background-image:url('${E(u)}')"></div>`).join('')}</div><div class="dg"><div><h1>${s.n}</h1><p class="mu">★ ${s.r} · 132 verified reviews · ${s.l}</p><h2>Amenities</h2><ul class="am">${['Private infinity pool', 'Fully equipped kitchen', 'High-speed Wi-Fi', 'Dedicated workspace', 'Air conditioning', 'Free parking'].map(a => `<li>✓ ${a}</li>`).join('')}</ul><h2>About this stay</h2><p>Perched above the coast, this stay pairs open-air living spaces with a private pool and a dedicated workspace. Daily housekeeping and a local host are included.</p><h2>Good to know</h2><div class="g2"><div class="box"><h3>Cancellation policy</h3><p class="mu">Free cancellation until 5 days before check-in. After that, the first night is non-refundable.</p></div><div class="box"><h3>House rules</h3><p class="mu">Check-in after 2:00 PM, check-out by 11:00 AM. No parties or events. No smoking indoors.</p></div></div><h2>Location</h2><div id="detail-map" class="map" style="height:260px;border-radius:12px;overflow:hidden"></div><h2>Guest reviews</h2><div class="row"><b style="font-size:28px">${s.r}</b><span class="mu">132 reviews</span></div>${[['Cleanliness', 98], ['Communication', 100], ['Location', 96], ['Value', 94]].map(([k, v]) => `<div class="row"><span style="width:120px">${k}</span><div class="bar"><i style="width:${v}%"></i></div><span>${(v / 20).toFixed(1)}</span></div>`).join('')}<div class="box"><b>Maria · November 2026</b><p class="mu">Beautiful villa and a very helpful host. The pool was the highlight of our trip.</p></div></div><aside class="bcard"><div class="row"><h2 style="margin:0">${m(s.p)} <small>/ night</small></h2></div><div class="g2f"><label class="fd">Check-in<input id="ci" type="date" min="2026-12-14" value="${ci}" onchange="chg()"></label><label class="fd">Check-out<input id="co" type="date" value="${co}" onchange="chg()"></label></div><label class="fd">Guests<select onchange="g=+this.value;saveState()">${[1, 2, 3, 4, 5, 6].map(n => `<option${n == g ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div id="tot">${tots()}</div><a class="btn f" href="#checkout">Reserve</a><p class="mu" style="text-align:center;margin:8px 0 0">You won’t be charged yet</p></aside></div></main>` + foot;
+  return nav('search') + `<main class="w"><p><a class="lk" href="#search">← Back to results</a></p><div class="gal">${s.gal.map(u => `<div style="background-image:url('${E(u)}')"></div>`).join('')}</div><div class="dg"><div><h1>${s.n}</h1><p class="mu">★ ${s.r} · 132 verified reviews · ${s.l}</p><h2>Amenities</h2><ul class="am">${['Private infinity pool', 'Fully equipped kitchen', 'High-speed Wi-Fi', 'Dedicated workspace', 'Air conditioning', 'Free parking'].map(a => `<li>✓ ${a}</li>`).join('')}</ul><h2>About this stay</h2><p>Perched above the coast, this stay pairs open-air living spaces with a private pool and a dedicated workspace. Daily housekeeping and a local host are included.</p><h2>Good to know</h2><div class="g2"><div class="box"><h3>Cancellation policy</h3><p class="mu">Free cancellation until 5 days before check-in. After that, the first night is non-refundable.</p></div><div class="box"><h3>House rules</h3><p class="mu">Check-in after 2:00 PM, check-out by 11:00 AM. No parties or events. No smoking indoors.</p></div></div><h2>Location</h2><div id="detail-map" class="map" style="height:260px;border-radius:12px;overflow:hidden"></div><h2>Guest reviews</h2><div class="row"><b style="font-size:28px">${s.r}</b><span class="mu">132 reviews</span></div>${[['Cleanliness', 98], ['Communication', 100], ['Location', 96], ['Value', 94]].map(([k, v]) => `<div class="row"><span style="width:120px">${k}</span><div class="bar"><i style="width:${v}%"></i></div><span>${(v / 20).toFixed(1)}</span></div>`).join('')}<div class="box"><b>Maria · November 2026</b><p class="mu">Beautiful villa and a very helpful host. The pool was the highlight of our trip.</p></div></div><aside class="bcard"><div class="row"><h2 style="margin:0">${m(s.p)} <small>/ night</small></h2></div><div class="g2f"><label class="fd">Check-in<input id="ci" type="date" min="2026-12-14" value="${ci}" onchange="chg()"></label><label class="fd">Check-out<input id="co" type="date" value="${co}" onchange="chg()"></label></div><label class="fd">Guests<select onchange="g=+this.value;saveState()">${[1, 2, 3, 4, 5, 6].map(n => `<option${n == g ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div id="tot">${tots()}</div><button type="button" class="btn f" onclick="reserveStay()">Reserve</button><p class="mu" style="text-align:center;margin:8px 0 0">You won’t be charged yet</p></aside></div></main>` + foot;
 };
 
 const chk = () => {
+  if (!requireAuthForBooking('Please log in or sign up before booking a stay.')) return '';
   const s = S[id], c = cost(s);
   return `<header class="hd"><div class="w"><a class="lg" href="#home">◆ StayVista</a><span class="mu" style="margin-left:auto">🔒 Secure checkout</span></div></header><main class="w ck"><div><ol class="steps"><li>✓ Select stay</li><li>✓ Guest details</li><li class="on">3 Payment</li></ol><form novalidate onsubmit="pay(event)"><div id="pe" class="ban" role="alert" hidden></div><section class="box"><h2 style="margin-top:0">Guest details</h2><div class="g2f">${fld('n', 'Full name', 'text', u ? nm : '', 'name')}${fld('e', 'Email', 'email', u ? em : '', 'email')}</div></section><section class="box"><h2 style="margin-top:0">Promo code</h2><div class="row" style="gap:10px"><input id="promo-in" type="text" value="${E(promoCode)}" placeholder="Enter OCEAN25, SANTORINI20, CLIFF45, or STAY50" style="flex:1;padding:10px 12px;border:1px solid var(--b);border-radius:10px;background:var(--s)"><button type="button" class="btn o" onclick="applyPromo()">Apply</button></div><div id="promo-fb">${promoCode && PROMOS[promoCode] ? `<div style="color:var(--ok);font-size:13px;font-weight:600;margin-top:6px">✓ Applied ${E(promoCode)} (${PROMOS[promoCode].label}).</div>` : ''}</div></section><section class="box"><h2 style="margin-top:0">Payment</h2>${fld('c', 'Card number', 'text', '', 'cc-number', '1234 5678 9012 3456')}<div class="g2f">${fld('x', 'Expiry (MM/YY)', 'text', '', 'cc-exp', '08/28')}${fld('v', 'CVC', 'text', '', 'cc-csc', '123')}</div><small>Demo only: a card number ending in 0000 simulates a declined payment.</small></section><button class="btn f" id="pb">Pay ${m(c.t)} and confirm</button><p class="mu">Payments are encrypted. Free cancellation until 5 days before check-in.</p></form></div><aside class="bcard"><div class="im" style="${im(s)};border-radius:10px;height:110px;margin-bottom:12px"></div><h3>${s.n}</h3><p class="mu">${ci} to ${co} · ${g} guests</p><div id="tot">${tots()}</div></aside></main>`;
 };
@@ -1015,7 +1031,16 @@ const pay = async e => {
       discount: bkItem.discount || 0,
       createdAt: bkItem.createdAt || new Date().toISOString()
     });
-  } catch {
+  } catch (err) {
+    if (err && (err.status === 401 || err.data?.requiresAuth)) {
+      pb.disabled = false;
+      pb.textContent = `Pay ${m(cost(S[id]).t)} and confirm`;
+      authNotice = err.message || 'Please log in or sign up before booking a stay.';
+      returnTo = 'checkout';
+      saveState();
+      location.hash = 'login';
+      return;
+    }
     ref = 'SV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
     const c = cost(S[id]);
     bk.unshift({
@@ -1047,7 +1072,7 @@ const conf = () => {
 
 const auth = md => {
   const s = md == 'signup';
-  return nav('') + `<main class="w au"><div class="ap"><h2 style="margin-top:0">Unlock member rates</h2><p>Up to 20% off hotels and villas, free cancellation on flexible stays and 2× points on every trip.</p><blockquote>“StayVista unlocked member rates that saved us $2,295 on our Maldives vacation.”<br><small>Sarah &amp; David Miller</small></blockquote><p><b>2M+</b> guests · <b>120+</b> countries · <b>4.9/5</b> rating</p></div><form class="box" novalidate onsubmit="sub(event,${s})"><h1 style="margin-top:0">${s ? 'Create your account' : 'Welcome back'}</h1>${s ? fld('n', 'Full name', 'text', '', 'name') : ''}${fld('e', 'Email address', 'email', '', 'email')}<label class="fd">Password<input name="p" type="password" autocomplete="${s ? 'new-password' : 'current-password'}" aria-describedby="er-p"><span class="er" id="er-p"></span></label>${s ? '<small>Use at least 8 characters.</small>' : ''}<button class="btn f">${s ? 'Create account' : 'Log in'}</button><p class="mu">${s ? 'Already a member? <a class="lk" href="#login">Log in</a>' : 'New here? <a class="lk" href="#signup">Create an account</a>'}</p></form></main>` + foot;
+  return nav('') + `<main class="w au"><div class="ap"><h2 style="margin-top:0">Unlock member rates</h2><p>Up to 20% off hotels and villas, free cancellation on flexible stays and 2× points on every trip.</p><blockquote>“StayVista unlocked member rates that saved us $2,295 on our Maldives vacation.”<br><small>Sarah &amp; David Miller</small></blockquote><p><b>2M+</b> guests · <b>120+</b> countries · <b>4.9/5</b> rating</p></div><form class="box" novalidate onsubmit="sub(event,${s})">${authNotice ? `<div class="ban" style="margin-bottom:12px">${E(authNotice)}</div>` : ''}<h1 style="margin-top:0">${s ? 'Create your account' : 'Welcome back'}</h1>${s ? fld('n', 'Full name', 'text', '', 'name') : ''}${fld('e', 'Email address', 'email', '', 'email')}<label class="fd">Password<input name="p" type="password" autocomplete="${s ? 'new-password' : 'current-password'}" aria-describedby="er-p"><span class="er" id="er-p"></span></label>${s ? '<small>Use at least 8 characters.</small>' : ''}<button class="btn f">${s ? 'Create account' : 'Log in'}</button><p class="mu">${s ? 'Already a member? <a class="lk" href="#login">Log in</a>' : 'New here? <a class="lk" href="#signup">Create an account</a>'}</p></form></main>` + foot;
 };
 
 const sub = async (e, s) => {
@@ -1096,6 +1121,7 @@ const sub = async (e, s) => {
     return;
   }
 
+  authNotice = '';
   u = 1;
   profSaved = false;
   profErr = '';
@@ -1231,6 +1257,7 @@ const R = {
 
 const render = async k => {
   const h = location.hash.slice(1);
+  if (h !== 'login' && h !== 'signup') authNotice = '';
   if (h === 'search' && q.trim()) await geocodePlace(q);
   $('#app').innerHTML = (R[h] || home)();
   if (!k) scrollTo(0, 0);
