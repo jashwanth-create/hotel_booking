@@ -240,6 +240,15 @@ app.get('/api/experiences', async (req, res) => {
 
 app.post('/api/experiences/book', async (req, res) => {
   try {
+    const token = req.header('x-auth-token');
+    const user = await getUserByToken(token);
+    if (!user) {
+      return res.status(401).json({
+        error: 'Please log in or sign up before booking an experience.',
+        requiresAuth: true
+      });
+    }
+
     const { experienceName, guests, experienceDate } = req.body || {};
     const expRes = await pool.query('SELECT * FROM experiences WHERE n = $1 LIMIT 1', [experienceName]);
     const exp = expRes.rows[0];
@@ -255,12 +264,7 @@ app.post('/api/experiences/book', async (req, res) => {
     const nearbyStays = allStays.filter(st => isStayNearbyExp(exp.l, st));
     const recommendedStay = nearbyStays[0] || null;
 
-    const token = req.header('x-auth-token');
-    const user = await getUserByToken(token);
-
-    const bookingsRes = user
-      ? await pool.query('SELECT * FROM bookings WHERE user_id = $1', [user.id])
-      : { rows: [] };
+    const bookingsRes = await pool.query('SELECT * FROM bookings WHERE user_id = $1', [user.id]);
 
     const matchingBooking = bookingsRes.rows.find(b => {
       const stayObj = allStays.find(s => s.id === b.stay_id) || { l: b.location };
@@ -284,7 +288,7 @@ app.post('/api/experiences/book', async (req, res) => {
     const gCount = Math.max(1, Number(guests) || 1);
     const booking = {
       ref: 'SV-EXP-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
-      userId: user ? user.id : null,
+      userId: user.id,
       experienceName: exp.n,
       location: exp.l,
       experienceDate: chosenDate,
@@ -411,24 +415,18 @@ app.post('/api/auth/login', async (req, res) => {
 
     const normEmail = email.trim().toLowerCase();
     const userRes = await pool.query('SELECT * FROM users WHERE email = $1 LIMIT 1', [normEmail]);
-    let user = userRes.rows[0];
-    const newToken = crypto.randomBytes(24).toString('hex');
+    const user = userRes.rows[0];
 
     if (!user) {
-      const id = crypto.randomUUID();
-      const derivedName = normEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-      await pool.query(
-        'INSERT INTO users (id, name, email, password_hash, token) VALUES ($1, $2, $3, $4, $5)',
-        [id, derivedName, normEmail, hashPass(password), newToken]
-      );
-      user = { id, name: derivedName, email: normEmail, token: newToken };
-    } else {
-      if (!verifyPass(password, user.password_hash)) {
-        return res.status(401).json({ error: 'Invalid email or password.' });
-      }
-      await pool.query('UPDATE users SET token = $1 WHERE id = $2', [newToken, user.id]);
-      user.token = newToken;
+      return res.status(401).json({ error: 'No account found with this email. Please sign up first.' });
     }
+    if (!verifyPass(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const newToken = crypto.randomBytes(24).toString('hex');
+    await pool.query('UPDATE users SET token = $1 WHERE id = $2', [newToken, user.id]);
+    user.token = newToken;
 
     const [bookingsRes, expBookingsRes, savedStays] = await Promise.all([
       pool.query('SELECT * FROM bookings WHERE user_id = $1 ORDER BY created_at DESC', [user.id]),
@@ -540,6 +538,15 @@ app.get('/api/bookings', async (req, res) => {
 
 app.post('/api/bookings', async (req, res) => {
   try {
+    const token = req.header('x-auth-token');
+    const user = await getUserByToken(token);
+    if (!user) {
+      return res.status(401).json({
+        error: 'Please log in or sign up before booking a stay.',
+        requiresAuth: true
+      });
+    }
+
     const { stayId, guestName, guestEmail, cardNumber, ci, co, guests, promoCode } = req.body || {};
     const digits = String(cardNumber || '').replace(/\s/g, '');
     if (!guestName || String(guestName).trim().length < 2) return res.status(400).json({ error: 'Enter the guest’s full name.' });
@@ -570,21 +577,14 @@ app.post('/api/bookings', async (req, res) => {
 
     const quote = await calculateQuote(stay.p, checkIn, checkOut, promoCode);
 
-    const token = req.header('x-auth-token');
-    let user = await getUserByToken(token);
-    if (!user && guestEmail) {
-      const emailRes = await pool.query('SELECT * FROM users WHERE email = $1 LIMIT 1', [String(guestEmail).trim().toLowerCase()]);
-      user = emailRes.rows[0] || null;
-    }
-
     const booking = {
       ref: 'SV-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
-      userId: user ? user.id : null,
+      userId: user.id,
       stayId: stay.id,
       stayName: stay.n,
       location: stay.l,
       guestName: guestName.trim(),
-      guestEmail: (guestEmail || '').trim(),
+      guestEmail: (guestEmail || user.email || '').trim(),
       ci: checkIn,
       co: checkOut,
       guests: Math.max(1, Number(guests) || 2),
@@ -662,14 +662,6 @@ app.delete('/api/bookings/:ref', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
-async function startServer() {
-  await testConnection();
-  await seedDatabase();
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`StayVista PostgreSQL API running at http://localhost:${PORT}`);
-  });
-}
 
 async function startServer() {
   try {
